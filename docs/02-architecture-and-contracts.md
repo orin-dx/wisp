@@ -397,7 +397,7 @@ pub trait TokenMeasure: Send + Sync {
 
 Initial contracts are Wisp Plugins' versioned JSON schemas: `requirement@1`, `research-report@1`, `spec@1`, `plan@1`, `arch-model@1`, `arch-audit@1`, `verdict@1`/`verdict@2`, `finding-report@1`, `changeset@2`, `release-artifact@2`.
 
-Schemas are authored in Wisp Plugins (`agent-plugins/shared/schemas/`), immutable by version, and vendored into Wisp at a pinned revision with a recorded checksum (D-010). Wisp never reads a mutable schema file from a sibling checkout and calls it `@1`. Only Wisp and Wisp Plugins consume these schemas; Monokl, Michi, Lumen, and Prism do not.
+Schemas are authored in Wisp Plugins (`wisp-plugins/shared/schemas/`), immutable by version, and vendored into Wisp at a pinned revision with a recorded checksum (D-010). Wisp never reads a mutable schema file from a sibling checkout and calls it `@1`. Only Wisp and Wisp Plugins consume these schemas; Monokl, Michi, Lumen, and Prism do not.
 
 ### 6.2 Links and paths are schema metadata
 
@@ -1061,7 +1061,7 @@ Three things the table says. **Monokl's cold open dominates the cold path and is
 
 ## 10. CLI contract
 
-The commands below describe the target CLI; the tracked PR stack contains no Rust workspace. Every future automation-capable command supports `--format json`; text/TOON are presentation modes.
+The commands below describe the target CLI; `wisp artifact` and `wisp brief implement` are the only commands implemented today. Every future automation-capable command supports `--format json`; text/TOON are presentation modes.
 
 ```bash
 wisp artifact validate <candidate.json|-> --format json

@@ -1,10 +1,10 @@
 # Implementation Handoff MVP
 
-**Status:** Core library, CLI, and optional Claude/AGY and Codex consumption are implemented in the current worktrees; `implementation-context@1` has immutable upstream provenance. Controlled value evaluation remains pending. No release or performance result is implied.
+**Status:** Core library and CLI are implemented; `implementation-context@1` is authored upstream in Wisp Plugins. The one upstream consumer, a Smith integration shipped in agent-plugins `9c396140`, is removed by Wisp Plugins v5, so no consumer is currently verified. Controlled value evaluation remains pending. No release or performance result is implied.
 
 ## Outcome
 
-Given a persisted plan and an explicit batch or task selection, Wisp verifies the governing spec relationship and returns exact implementation context with source digests and explicit gaps. Smith retains code inspection, implementation, review, and independent verification. This pilot uses a distinct `wisp handoff implement` command; the existing architecture reserves `wisp brief implement` for the later code-aware M3 briefing.
+Given a persisted plan and an explicit batch or task selection, Wisp verifies the governing spec relationship and returns exact implementation context with source digests and explicit gaps. The calling agent retains code inspection, implementation, review, and independent verification. This pilot uses a distinct `wisp handoff implement` command; the existing architecture reserves `wisp brief implement` for the later code-aware M3 briefing.
 
 The first value claim is removal of duplicated mechanical preparation and detection of known handoff inconsistencies. Reduced session cost, fewer parses, and better implementation outcomes are hypotheses to measure, not established benefits.
 
@@ -22,13 +22,13 @@ No SQLite, cache, watcher, daemon, Monokl query, Michi renderer, MCP transport, 
 
 | Boundary | Producer | Consumer | Responsibility |
 | --- | --- | --- | --- |
-| Governing spec | Scribe or repository owner | Navigator and Wisp | Required behavior; caller retains review/approval evidence |
-| Persisted plan | Navigator or repository owner | Wisp | Explicit tasks, criteria, paths, and the source spec hash |
-| Implementation context | Wisp | Smith | Source-backed checks and exact projection, not execution approval |
-| Implementation evidence | Smith and project checks | Independent reviewer/gate | Current files, commands, terminal results, and coverage gaps |
+| Governing spec | Repository owner or the agent that wrote it | The calling agent and Wisp | Required behavior; caller retains review/approval evidence |
+| Persisted plan | Repository owner or the agent that wrote it | Wisp | Explicit tasks, criteria, paths, and the source spec hash |
+| Implementation context | Wisp | The calling agent | Source-backed checks and exact projection, not execution approval |
+| Implementation evidence | The calling agent and project checks | Independent reviewer/gate | Current files, commands, terminal results, and coverage gaps |
 | Experiment record | Fixture runner | Maintainer; later Prism/Lumen | Actual run evidence with fixed inputs, never synthetic success |
 
-Existing project-artifact schemas remain immutable and owned by agent-plugins. `implementation-context@1` is authored there and its Wisp copy is pinned by source revision and byte digest. Keep that revision available in upstream history. Do not introduce a contracts repository, shared package, or duplicate schema definitions for this pilot.
+Existing project-artifact schemas remain immutable and owned by Wisp Plugins (`orin-dx/wisp-plugins`). `implementation-context@1` is authored there and its Wisp copy is pinned by source revision and byte digest. Keep that revision available in upstream history. Do not introduce a contracts repository, shared package, or duplicate schema definitions for this pilot.
 
 Wisp does not establish that a plan was approved, that prerequisites finished, that declared files cover all affected code, or that commands are safe. The caller checks those conditions using its current workflow and authorization boundary.
 
@@ -55,7 +55,7 @@ Current automated CI runs on Ubuntu Linux. Symlink-escape tests run on Unix; mac
 5. Resolve selected task IDs and criterion IDs uniquely. Validate batch membership and declared dependency references without inferring dependency completion.
 6. Project exact task objects without private `reasoning`, exact referenced criteria, and the governing purpose/scope/non-goals/API declarations. Mark file and dependency lists as declarations rather than independently verified code facts.
 7. Recheck plan/spec bytes before returning. Detect observed movement without claiming an atomic filesystem or code snapshot. Return the bounded result with source pointers, digests, check outcomes, and known gaps.
-8. Smith checks the result contract and authorization, inspects current code, and uses its existing implementation/review flow. Reassemble before a later batch or after a governing-artifact correction.
+8. The calling agent checks the result contract and authorization, inspects current code, and uses its existing implementation/review flow. Reassemble before a later batch or after a governing-artifact correction.
 
 A fresh source-backed Wisp read can retrieve artifact content for the consumer; an old saved packet or conversation copy cannot stand in for required source reads. The consumer contract must say which reads Wisp satisfies and which remain necessary, avoiding both blind reuse and redundant full-document loading.
 
@@ -75,12 +75,12 @@ The response has artifact-only scope. It is not a code-completeness result, appr
 | --- | --- | --- |
 | Missing/unreadable/malformed required artifact or unknown pinned contract | Typed failure; no inferred content | Caller locates or repairs the source |
 | Spec identity/link/path disagreement | Typed conflict; no silent winner | Caller reconciles artifacts |
-| Known spec-hash mismatch | `spec_drift`; no successful handoff | Navigator amends from the current spec |
+| Known spec-hash mismatch | `spec_drift`; no successful handoff | The plan owner amends the plan from the current spec |
 | Missing mapping/hash or unsupported hash form | Unverifiable required chain | Caller supplies a reviewed compatible plan or uses the documented legacy workflow with explicit gaps |
 | Duplicate identities, missing criterion/task, invalid batch/dependency reference | Invalid selection; never first-match wins | Caller corrects the plan |
-| Dependency exists but completion is unknown | Return its declaration, not readiness | Smith/caller checks prerequisite results |
+| Dependency exists but completion is unknown | Return its declaration, not readiness | The calling agent checks prerequisite results |
 | New file declared for creation | Absence is expected; no invented source content | Implementer creates within authorized scope |
-| Missing declared modify/test target | Explicit missing-target gap | Smith resolves named context before editing; do not assume a prior task ran |
+| Missing declared modify/test target | Explicit missing-target gap | The calling agent resolves named context before editing; do not assume a prior task ran |
 | Absolute/traversal path or symlink escape | Boundary failure before external read | Caller supplies an in-workspace path |
 | Inputs observed changing during assembly | `inputs_changed`; discard partial result | Caller retries explicitly or waits for edits to finish |
 | Required context exceeds byte budget | `budget_exceeded`; never truncate correctness | Caller adjusts budget/selection or uses direct reads |
@@ -92,11 +92,11 @@ Canonicalizing paths and rechecking hashes detect specific failures; neither pro
 
 ## Policy compatibility
 
-Agent-plugins has different native behavior: the shared constitution permits a warning on spec drift while Codex Smith stops. Wisp does not resolve this policy difference. A consumer may use only a successful, schema-valid result for the caller's explicit selection; on absence, execution failure, unsupported or malformed output, or a rejected input chain, it returns to that harness's existing workflow. Claude/AGY retains warning-and-gap behavior; Codex retains stop-on-drift behavior. Wisp errors do not impose a new cross-harness block or authorize bypassing native checks.
+Harnesses differ on spec drift: under Wisp Plugins v4 the shared constitution permitted a warning while the Codex Smith stopped, and v5 rewrote the constitution. Wisp does not resolve this policy difference. A consumer may use only a successful, schema-valid result for the caller's explicit selection; on absence, execution failure, unsupported or malformed output, or a rejected input chain, it returns to that harness's existing workflow and keeps its own drift policy. Wisp errors do not impose a new cross-harness block or authorize bypassing native checks.
 
 Direct fallback uses the same pinned artifact versions, identity/link checks, raw-byte hashing, and selected criteria. It never bypasses a known mismatch. Plans missing pilot prerequisites remain outside its verified claim; a separately documented legacy flow may proceed with gaps according to the approved harness policy. Tool absence loses convenience, not safety semantics.
 
-Conflict routing is explicit: a changed spec invalidates the old plan relationship; Navigator reconciles it. An implementation contradiction goes through Scribe's correction flow, then plan amendment. A conflicting architectural decision requires owner review or a superseding record. Wisp diagnoses; it does not rewrite any of them or choose the newest as authoritative.
+Conflict routing is explicit: a changed spec invalidates the old plan relationship; the plan owner reconciles it. An implementation contradiction goes to the spec owner for correction, then plan amendment. A conflicting architectural decision requires owner review or a superseding record. Wisp diagnoses; it does not rewrite any of them or choose the newest as authoritative.
 
 ## Storage and side effects
 
@@ -112,7 +112,7 @@ Fixture definitions and expected checks are versioned. A runner stores each actu
 | --- | --- | --- |
 | Core contract and selected-chain library | Implemented; source provenance remains incomplete | Schema and library tests; unrelated invalid artifacts ignored; no graph/Git scan |
 | CLI boundary | Implemented; end-to-end success and typed error manually exercised | Keep durable real-binary tests for success, errors, stdout/stderr and untouched inputs |
-| Optional Smith consumer (agent-plugins) | Implemented as T5; does not resolve drift policy | Contract guardrails, fallback parity, explicit trust/approval boundaries, and real CLI selection |
+| Optional agent consumer | Implemented as T5 at agent-plugins `9c396140`; removed by Wisp Plugins v5, so none is currently verified | Contract guardrails, fallback parity, explicit trust/approval boundaries, and real CLI selection |
 | Small value experiment | Pending; requires a fixed real task and actual harness run | Direct-artifact comparison, independent checks, and recorded outcomes |
 
 WISP-004 now provides the requirement, spec, and plan for this slice; keep WISP-001's scope, existing schema versions, and WISP-003's later code-evidence correctness requirements intact. Update the plan with evidence as implementation progresses, and do not broaden this core into the later architecture roadmap.

@@ -77,7 +77,7 @@ cargo run -p wisp-cli -- artifact status WISP-001 --workspace .
 cargo run -p wisp-cli -- brief implement --workspace . --plan docs/projects/WISP-004.json --batch B1
 ```
 
-`persist` writes a canonical spec but does not commit it. The handoff command validates the selected plan/spec chain and returns a bounded JSON envelope. Each source is capped at 1 MiB. The Rust library exposes typed selection and error values; the CLI adapts failures to the stable JSON contract. It is read-only and cache-free: it does not run tests, choose batches, grant approval, or query Monokl. Smith may consume a successful packet as artifact context; normal code inspection and verification remain required.
+`persist` writes a canonical spec but does not commit it. The handoff command validates the selected plan/spec chain and returns a bounded JSON envelope. Each source is capped at 1 MiB. The Rust library exposes typed selection and error values; the CLI adapts failures to the stable JSON contract. It is read-only and cache-free: it does not run tests, choose batches, grant approval, or query Monokl. A calling agent may consume a successful packet as artifact context; normal code inspection and verification remain required.
 
 The command is named `brief implement` in the CLI today, while the decision log reserves `brief implement` for the later code-aware briefing and names the pilot `wisp handoff implement`. Reconciling the two is open.
 
@@ -126,7 +126,7 @@ The full `wisp brief implement` flow above is a later M3 target with code eviden
 | **Callisto** | Precedents for capability-gated writes and outcome-based receipts | Its current Git access uses subprocesses; check API and license compatibility before code reuse |
 | **Lumen** | Observes agent sessions, cache use, and retrieval loops | An evaluation/telemetry companion, never project truth |
 | **Prism** | Evaluates whether Wisp context improves task success, correctness, latency, and cost across harnesses | The quality gate, not a source of project state |
-| **Wisp Plugins** (`agent-plugins`) | The agent ecosystem: source of the versioned artifact schemas Wisp validates and of its spec/plan review workflows | Schemas are vendored into Wisp at a pinned revision with a checksum, never read from a mutable sibling checkout (D-010) |
+| **Wisp Plugins** (`orin-dx/wisp-plugins`) | The agent ecosystem: source of the versioned artifact schemas Wisp validates and of its spec/plan review workflows | Schemas are vendored into Wisp at a pinned revision with a checksum, never read from a mutable sibling checkout (D-010) |
 
 See [Architecture and contracts](docs/02-architecture-and-contracts.md) for the precise boundaries.
 

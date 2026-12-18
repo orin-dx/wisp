@@ -104,7 +104,7 @@ Digests use the OCI grammar `algorithm:lowercase-hex`. Anything crossing a proce
 
 Q-001 resolved, in two parts.
 
-- **Artifact schemas** (`spec@1`, `plan@1`, …) are authored in Wisp Plugins (`agent-plugins/shared/schemas/`), where they already follow the immutable-`@N` rule. Wisp vendors them under `schemas/` at a pinned revision with a checksum recorded in `schemas/PROVENANCE.md` — WISP-001 AC-002 is the seed. Only Wisp and Wisp Plugins consume them. Re-pin: a deliberate bump of the recorded revision and checksums; persisted artifacts are not revalidated on re-pin. Who decides a re-pin is D-027.
+- **Artifact schemas** (`spec@1`, `plan@1`, …) are authored in Wisp Plugins (`wisp-plugins/shared/schemas/`), where they already follow the immutable-`@N` rule. Wisp vendors them under `schemas/` at a pinned revision with a checksum recorded in `schemas/PROVENANCE.md` — WISP-001 AC-002 is the seed. Only Wisp and Wisp Plugins consume them. Re-pin: a deliberate bump of the recorded revision and checksums; persisted artifacts are not revalidated on re-pin. Who decides a re-pin is D-027.
 - **`wisp-contracts`** is a small permissively-licensed crate holding the value types that cross process boundaries between Wisp, Monokl, and Lumen: `Digest`, `CapabilityPrecision`, `Diagnostic`, `Provenance`, `SymbolId` grammar, truncation/budget report shapes. No schemas — Monokl, Michi, Lumen, and Prism never validate an artifact.
 
 **Rule for what goes in:** if Wisp and Monokl must agree on its meaning, contracts; if Monokl computes it, `monokl-core`. Value types only, no behavior, serde-derived because they are the wire format.
@@ -303,7 +303,7 @@ If `.wisp/` cache keys are the only consumer and briefing cost is dominated by G
 | 2 | **Monokl session** | Open a `Workspace`, take a `Snapshot`, run a 10-op batch, `apply_change` one file, prove `is_current` flips without an index rebuild |
 | 3 | **Rebuild** | Refold the artifact graph in memory, delete `.wisp/`, refold again, compare deterministic output |
 | 4 | **Freshness** | One batched `git status` plus one bounded rev-walk over unioned pathspecs; prove `CleanUnaffected` vs `CleanBehind` vs `DirtyAffected` vs `Uncommitted` on a fixture |
-| 5 | **Briefing** | Compile one Smith-style briefing under a global cap with floors; prove stale-plan detection and an itemized truncation record |
+| 5 | **Briefing** | Compile one implementation briefing under a global cap with floors; prove stale-plan detection and an itemized truncation record |
 | 6 | **MCP parity** | `wisp_brief`'s `structuredContent` byte-equals CLI JSON |
 
 None of these authorizes broad behavior. Each retires one high-risk assumption before its milestone.

@@ -2,7 +2,7 @@
 
 ## `spec@1`
 
-- Source repository: `orin-dx/agent-plugins`
+- Source repository: `orin-dx/wisp-plugins`
 - Source path: `shared/schemas/spec@1.json`
 - Source revision: `b5e2db19cfd2358fe9dcecfce019eab936817e23`
 - Schema identifier: `spec@1`
@@ -14,21 +14,21 @@ record; it must not silently alter this file.
 
 ## Phase 2 workflow contracts
 
-All four files below are copied byte-for-byte from `orin-dx/agent-plugins`,
+All four files below are copied byte-for-byte from `orin-dx/wisp-plugins`,
 `shared/schemas/`, at `b5e2db19cfd2358fe9dcecfce019eab936817e23`.
 
 | Contract | SHA-256 |
 | --- | --- |
-| `requirement@1` | `48234475a9565231f3daaf533e8efb2eb138a452bf4cd96877e5304b3b587e0f` |
-| `research-report@1` | `58fa7f58c4a3fa2ae9cf50f7ed6e89848f45a0e2cf421601593d9d13eaa85e24` |
-| `plan@1` | `263220dbba382b5573f8a56f6bf0b170ee1019cd77946de6d7f6323166bd615e` |
-| `arch-model@1` | `5014035957cc7e74f62ea99636d364691274badb7c8904c706b8e128227248e5` |
+| `requirement@1` | `6adf79f1461745ec09962864af09c085a754f887f7a41117bd5afe9d7ebac3d6` |
+| `research-report@1` | `44211ff96f73bd8635af8f2067f971f1e6c35c6b53e3b3909833c763b6f86385` |
+| `plan@1` | `0ee8f25daca98cd8ae9ed36abf63b9e0c98d354436239c567e9bc3ba8c53079a` |
+| `arch-model@1` | `09753f777fb89dbdc954cce7da604d55a0b2ec9e5b520d55d63445efd5388a1d` |
 
 ### `arch-model@2`
 
-- Source repository: `orin-dx/agent-plugins`
+- Source repository: `orin-dx/wisp-plugins`
 - Source path: `shared/schemas/arch-model@2.json`
-- Source revision: `6b49c245e6889b3971c7f7af77819913296c464a`
+- Source revision: `9c396140b972ee5a220ab8ae4c9790967d4cca95`
 - Schema identifier: `arch-model@2`
 - SHA-256: `9a2412cb088a2a43ac5caa35a853de59e163d939c579cf6929c00b3efa1c7da5`
 
@@ -36,10 +36,10 @@ All four files below are copied byte-for-byte from `orin-dx/agent-plugins`,
 
 ### `implementation-context@1`
 
-- Source repository: `orin-dx/agent-plugins`
+- Source repository: `orin-dx/wisp-plugins`
 - Source path: `shared/schemas/implementation-context@1.json`
-- Source revision: `f5ead0d8a6c7d5d986a84cc472536c5aed7913e9`
+- Source revision: `9c396140b972ee5a220ab8ae4c9790967d4cca95`
 - Schema identifier: `implementation-context@1`
 - SHA-256: `6918c30fedc871adc9bbf91ef115fbb35669939b606adff2abbf80da7e2cfd54`
 
-The vendored bytes match the schema at the recorded source revision. Keep that revision available in the upstream history before merging or releasing a consumer that depends on it.
+The vendored bytes match the schema at the recorded source revision. The recorded revision is on the `main` history of `orin-dx/wisp-plugins`; keep it there before merging or releasing a consumer that depends on it.
