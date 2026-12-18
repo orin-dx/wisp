@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.14.2-nightly.202612170614.f54ca9c53",
+  "checkpoint_id": "01MA5E9C6XYC4TVKF3A4Y58YMD",
+  "strategy": "manual-commit",
+  "branch": "docs/v5-alignment",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "AGENTS.md",
+    "ARCHITECTURE.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
+    "PRINCIPLES.md",
+    "README.md",
+    "docs/01-vision-and-boundaries.md",
+    "docs/02-architecture-and-contracts.md",
+    "docs/03-delivery-plan.md",
+    "docs/04-decisions-and-open-questions.md",
+    "docs/08-implementation-handoff-mvp.md",
+    "schemas/PROVENANCE.md",
+    "schemas/arch-model@1.json",
+    "schemas/plan@1.json",
+    "schemas/requirement@1.json",
+    "schemas/research-report@1.json"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "redaction": {
+    "replacements": 4,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 4,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
