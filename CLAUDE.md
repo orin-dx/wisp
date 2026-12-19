@@ -17,7 +17,7 @@ For one crate use `cargo test -p <crate>`. Report any check you could not run.
 
 1. `unsafe_code = "forbid"`, `unwrap_used`/`expect_used` deny — no exceptions in lib code.
 2. Canonical artifact writes are atomic (tempfile + rename), always.
-3. Implement only what the current gated plan's `covers_criteria` requires — a spec's `non_goals` are binding. Don't build ahead of the plan; raise scope questions instead of quietly answering them in code.
-4. A spec or plan that governs the work is checked independently of its author before implementation, and the verdict is kept.
+3. Implement only what the task and its acceptance criteria require — a spec's `non_goals` are binding. Raise scope questions instead of quietly answering them in code.
+4. Done is a command result: `just ci` exits 0 and each criterion has a test. One agent does the job; get an independent check only for contract, schema, invariant, or security changes.
 
 See `AGENTS.md` for the full list.
