@@ -329,7 +329,7 @@ Wisp embeds `monokl-core` as a Rust library from the start. There is no CLI-adap
 
 A `wisp-service` holds one warm `Workspace`; one-shot CLI opens with `Lifetime::OneShot`.
 
-The implemented `implementation-context@1` operation selects explicit plan tasks and exact criteria without ranking, model summarization, code facts, or persistent derived state. Its contract and failure behavior are in the [MVP brief](05-implementation-handoff-mvp.md). The richer sections below belong to later evidence providers.
+The implemented `implementation-context@1` operation selects explicit plan tasks and exact criteria without ranking, model summarization, code facts, or persistent derived state. Its contract and failure behavior are in the [MVP brief](08-implementation-handoff-mvp.md). The richer sections below belong to later evidence providers.
 
 ### 5.3 Precision and scope are carried through
 
@@ -931,7 +931,7 @@ The truncation record is machine-readable and itemized. Models detect omitted co
 
 ### 9.5 End-to-end: `wisp brief implement`
 
-This section specifies the later code-aware M3 briefing, not the proposed `wisp handoff implement` artifact-only pilot. The pilot uses an explicit workspace-relative plan path and selected batch/task, has its own versioned JSON result, and neither scans unrelated artifacts nor opens Monokl or a cache. Do not expose a pilot packet as the full `Briefing` contract.
+This section specifies the later code-aware M3 form of `wisp brief implement`. The shipped artifact-only pilot is its first slice (D-034). The pilot uses an explicit workspace-relative plan path and selected batch/task, has its own versioned JSON result, and neither scans unrelated artifacts nor opens Monokl or a cache. Do not expose a pilot packet as the full `Briefing` contract.
 
 The stages of `wisp brief implement --plan P --task T`, with the crate that owns each.
 

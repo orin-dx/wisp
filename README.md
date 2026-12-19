@@ -79,7 +79,7 @@ cargo run -p wisp-cli -- brief implement --workspace . --plan docs/projects/WISP
 
 `persist` writes a canonical spec but does not commit it. The handoff command validates the selected plan/spec chain and returns a bounded JSON envelope. Each source is capped at 1 MiB. The Rust library exposes typed selection and error values; the CLI adapts failures to the stable JSON contract. It is read-only and cache-free: it does not run tests, choose batches, grant approval, or query Monokl. A calling agent may consume a successful packet as artifact context; normal code inspection and verification remain required.
 
-The command is named `brief implement` in the CLI today, while the decision log reserves `brief implement` for the later code-aware briefing and names the pilot `wisp handoff implement`. Reconciling the two is open.
+The pilot is `wisp brief implement` (D-034). The later code-aware briefing extends the same command and returns a new result schema version.
 
 ## Later briefing experience
 
@@ -94,7 +94,7 @@ Claude / Codex / OpenCode / a human
   + affected symbols/tests + current Git delta + next actions
 ```
 
-The full `wisp brief implement` flow above is a later M3 target with code evidence and budgeting; it is not the pilot command. It may eventually be exposed as an MCP tool such as `wisp_brief`. CLI JSON remains the portable contract; TOON/KV is presentation, not storage.
+The full flow above is the later M3 form of `wisp brief implement`, with code evidence and budgeting; the shipped pilot is its artifact-only first slice. It may eventually be exposed as an MCP tool such as `wisp_brief`. CLI JSON remains the portable contract; TOON/KV is presentation, not storage.
 
 ## Reading order
 
@@ -103,7 +103,7 @@ The full `wisp brief implement` flow above is a later M3 target with code eviden
 | 1 | [Vision and boundaries](docs/01-vision-and-boundaries.md) | What Wisp is and is not |
 | 2 | [Architecture and contracts](docs/02-architecture-and-contracts.md) | The full contract: crates, evidence model, persistence, MCP |
 | 3 | [Delivery plan and acceptance gates](docs/03-delivery-plan.md) | Milestones 0–6 and what closes each |
-| 4 | [Decision log and open questions](docs/04-decisions-and-open-questions.md) | Accepted D-001 through D-027; proposed D-028 through D-033 |
+| 4 | [Decision log and open questions](docs/04-decisions-and-open-questions.md) | Accepted D-001 through D-027; proposed D-028 through D-034 |
 | 5 | [Ten-phase build sequence](docs/05-ten-phase-build-plan.md) | Codex's finer-grained ordering within the milestones above |
 | 6 | [Research brief](docs/06-research-brief.md) | The prior art and papers behind D-009 through D-021 |
 | 7 | [Build and release](docs/07-build-and-release.md) | How six separate repositories resolve, build, and publish in dependency order |

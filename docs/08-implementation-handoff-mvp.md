@@ -4,7 +4,7 @@
 
 ## Outcome
 
-Given a persisted plan and an explicit batch or task selection, Wisp verifies the governing spec relationship and returns exact implementation context with source digests and explicit gaps. The calling agent retains code inspection, implementation, review, and independent verification. This pilot uses a distinct `wisp handoff implement` command; the existing architecture reserves `wisp brief implement` for the later code-aware M3 briefing.
+Given a persisted plan and an explicit batch or task selection, Wisp verifies the governing spec relationship and returns exact implementation context with source digests and explicit gaps. The calling agent retains code inspection, implementation, review, and independent verification. The pilot ships as `wisp brief implement` (D-034) and returns `implementation-context@1`; the later code-aware M3 briefing extends the same command under a new result schema version.
 
 The first value claim is removal of duplicated mechanical preparation and detection of known handoff inconsistencies. Reduced session cost, fewer parses, and better implementation outcomes are hypotheses to measure, not established benefits.
 
@@ -32,10 +32,10 @@ Existing project-artifact schemas remain immutable and owned by Wisp Plugins (`o
 
 Wisp does not establish that a plan was approved, that prerequisites finished, that declared files cover all affected code, or that commands are safe. The caller checks those conditions using its current workflow and authorization boundary.
 
-## Proposed invocation
+## Invocation
 
 ```bash
-wisp handoff implement --workspace . --plan docs/projects/SPEC-001.json --batch B1
+wisp brief implement --workspace . --plan docs/projects/SPEC-001.json --batch B1
 ```
 
 This command is implemented. `--plan` is a workspace-relative path, not an inferred plan ID. Exactly one selector is required: `--batch` for a declared batch or `--task` for one task. The implementation preserves plan order and does not infer a scheduler.
