@@ -34,7 +34,10 @@ changesets:
 changeset package bump summary:
     callisto add --package cargo/{{ package }}:{{ bump }} --summary "{{ summary }}"
 
-ci: docs-lint fmt-check test lint doc audit changesets
+# Everything except the Callisto gate, which CI runs as its own job
+checks: docs-lint fmt-check test lint doc audit
+
+ci: checks changesets
 
 pre-commit: fmt-check lint
 

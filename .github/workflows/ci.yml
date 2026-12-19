@@ -38,8 +38,8 @@ jobs:
       - name: Install ripgrep (used by just docs-lint)
         run: sudo apt-get update -q && sudo apt-get install -y -q ripgrep
 
-      - name: Run CI pipeline
-        run: just ci
+      - name: Run checks (the Changesets job runs the Callisto gate)
+        run: just checks
 
   changesets:
     name: Changesets
