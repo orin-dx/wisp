@@ -188,6 +188,7 @@ pub fn discover_graph(workspace: &Utf8Path) -> Result<ArtifactGraph, ArtifactErr
             graph.artifacts.push(DiscoveredArtifact { contract, path: relative, key, document });
         }
     }
+    reject_duplicate_identities(&mut graph);
     for artifact in &graph.artifacts {
         for (field, target_contract) in link_fields(artifact.contract) {
             if let Some(target_key) = artifact.document.get(field).and_then(serde_json::Value::as_str) {
@@ -210,6 +211,30 @@ pub fn discover_graph(workspace: &Utf8Path) -> Result<ArtifactGraph, ArtifactErr
         }
     }
     Ok(graph)
+}
+
+/// Drop every artifact whose contract and identity collide with another and report each one.
+///
+/// Link resolution takes the first match, so keeping an ambiguous identity would make the
+/// chosen content depend on directory enumeration order. Sorting by path keeps the output
+/// deterministic.
+fn reject_duplicate_identities(graph: &mut ArtifactGraph) {
+    graph.artifacts.sort_by(|left, right| left.path.cmp(&right.path));
+    let mut counts: std::collections::BTreeMap<(&'static str, String), usize> = std::collections::BTreeMap::new();
+    for artifact in &graph.artifacts {
+        *counts.entry((artifact.contract.id(), artifact.key.clone())).or_default() += 1;
+    }
+    let (kept, duplicates): (Vec<_>, Vec<_>) = std::mem::take(&mut graph.artifacts)
+        .into_iter()
+        .partition(|artifact| counts.get(&(artifact.contract.id(), artifact.key.clone())).copied() == Some(1));
+    graph.artifacts = kept;
+    for artifact in duplicates {
+        graph.issues.push(GraphIssue {
+            path: artifact.path,
+            field: "id",
+            message: format!("duplicate {} identity {}", artifact.contract.id(), artifact.key),
+        });
+    }
 }
 
 /// Assemble a deterministic one-hop context package without modifying sources.
@@ -308,6 +333,7 @@ pub fn persist_spec(workspace: &Utf8Path, candidate: &[u8]) -> Result<Persistenc
     validated = validate_spec_value(validated.value).map_err(|source| ArtifactError::Validation { source })?;
 
     let parent = target.parent().ok_or_else(|| ArtifactError::Absent { path: target.clone() })?;
+    ensure_within_workspace(workspace, parent)?;
     fs::create_dir_all(parent).map_err(|source| ArtifactError::Filesystem { path: parent.to_owned(), source })?;
 
     let mut bytes =
@@ -332,6 +358,26 @@ pub fn persist_spec(workspace: &Utf8Path, candidate: &[u8]) -> Result<Persistenc
         content_hash: sha256(&final_bytes),
         state: local_state(workspace, &relative_path),
     })
+}
+
+/// Reject a destination whose deepest existing ancestor resolves outside the workspace.
+///
+/// A symlinked `docs` or `docs/specs` would otherwise let the atomic rename replace a file
+/// outside the workspace. The check is limited to symlinks present at call time; see ADR-002.
+fn ensure_within_workspace(workspace: &Utf8Path, parent: &Utf8Path) -> Result<(), ArtifactError> {
+    let io_error =
+        |path: &Utf8Path, source: std::io::Error| ArtifactError::Filesystem { path: path.to_owned(), source };
+    let root = fs::canonicalize(workspace).map_err(|source| io_error(workspace, source))?;
+    let existing = parent.ancestors().find(|ancestor| ancestor.exists()).unwrap_or(workspace);
+    let resolved = fs::canonicalize(existing).map_err(|source| io_error(existing, source))?;
+    if resolved.starts_with(&root) {
+        Ok(())
+    } else {
+        Err(io_error(
+            parent,
+            std::io::Error::new(std::io::ErrorKind::PermissionDenied, "destination resolves outside the workspace"),
+        ))
+    }
 }
 
 /// Load, revalidate, and describe a canonical `spec@1` artifact.
@@ -384,9 +430,22 @@ fn local_state(workspace: &Utf8Path, relative_path: &Utf8Path) -> LocalArtifactS
         .arg(relative_path)
         .output();
     match output {
-        Ok(output) if output.status.success() && output.stdout.is_empty() => LocalArtifactState::Clean,
+        // Empty status also describes an ignored, never-committed file, so require it to be tracked.
+        Ok(output) if output.status.success() && output.stdout.is_empty() && is_tracked(workspace, relative_path) => {
+            LocalArtifactState::Clean
+        }
         _ => LocalArtifactState::Uncommitted,
     }
+}
+
+fn is_tracked(workspace: &Utf8Path, relative_path: &Utf8Path) -> bool {
+    Command::new("git")
+        .arg("-C")
+        .arg(workspace)
+        .args(["ls-files", "--error-unmatch", "--"])
+        .arg(relative_path)
+        .output()
+        .is_ok_and(|output| output.status.success())
 }
 
 #[cfg(test)]
@@ -518,6 +577,64 @@ mod tests {
             model_bytes
         );
         assert_eq!(git_status(workspace), status_before);
+    }
+
+    fn git_init(workspace: &Utf8Path) {
+        let init = Command::new("git")
+            .args(["init", "--quiet"])
+            .current_dir(workspace)
+            .status()
+            .unwrap_or_else(|error| panic!("git should initialize fixture workspace: {error}"));
+        assert!(init.success(), "git init should succeed");
+    }
+
+    #[test]
+    fn duplicate_spec_identities_are_reported_and_not_resolved() {
+        let workspace = temp_workspace();
+        let workspace = workspace_path(&workspace);
+        let receipt = persist_spec(workspace, &candidate("SPEC-001"))
+            .unwrap_or_else(|error| panic!("persist should succeed: {error}"));
+        std::fs::copy(workspace.join(&receipt.path), workspace.join("docs/specs/COPY.json"))
+            .unwrap_or_else(|error| panic!("copy should succeed: {error}"));
+
+        let graph = discover_graph(workspace).unwrap_or_else(|error| panic!("graph discovery should succeed: {error}"));
+        assert_eq!(graph.artifacts, Vec::<crate::DiscoveredArtifact>::new());
+        let mut paths: Vec<_> = graph.issues.iter().map(|issue| issue.path.as_str()).collect();
+        paths.sort_unstable();
+        assert_eq!(paths, ["docs/specs/COPY.json", "docs/specs/SPEC-001.json"]);
+        assert!(graph.issues.iter().all(|issue| issue.field == "id"));
+    }
+
+    #[test]
+    fn gitignored_spec_is_uncommitted_not_clean() {
+        let workspace = temp_workspace();
+        let workspace = workspace_path(&workspace);
+        git_init(workspace);
+        std::fs::write(workspace.join(".gitignore"), "docs/specs/\n")
+            .unwrap_or_else(|error| panic!("gitignore should be written: {error}"));
+
+        let receipt = persist_spec(workspace, &candidate("SPEC-001"))
+            .unwrap_or_else(|error| panic!("persist should succeed: {error}"));
+        assert_eq!(receipt.state, LocalArtifactState::Uncommitted);
+        let record = get_spec(workspace, &receipt.id).unwrap_or_else(|error| panic!("get should succeed: {error}"));
+        assert_eq!(record.state, LocalArtifactState::Uncommitted);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlinked_destination_outside_the_workspace_is_rejected() {
+        let workspace = temp_workspace();
+        let workspace = workspace_path(&workspace);
+        let outside = temp_workspace();
+        let outside_path = workspace_path(&outside);
+        std::fs::create_dir_all(workspace.join("docs"))
+            .unwrap_or_else(|error| panic!("docs directory should be created: {error}"));
+        std::os::unix::fs::symlink(outside_path, workspace.join("docs/specs"))
+            .unwrap_or_else(|error| panic!("symlink should be created: {error}"));
+
+        let result = persist_spec(workspace, &candidate("SPEC-001"));
+        assert!(matches!(result, Err(ArtifactError::Filesystem { .. })));
+        assert!(!outside_path.join("SPEC-001.json").exists());
     }
 
     #[test]
