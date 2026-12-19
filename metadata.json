@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.14.2-nightly.202612170614.f54ca9c53",
+  "checkpoint_id": "01MA8980W0CK8BNQX7D8MXD274",
+  "strategy": "manual-commit",
+  "branch": "docs/one-agent-workflow",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "AGENTS.md",
+    "ARCHITECTURE.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
+    "PRINCIPLES.md",
+    "README.md",
+    "docs/04-decisions-and-open-questions.md",
+    "docs/08-implementation-handoff-mvp.md",
+    "scripts/docs-lint.sh"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 6,
+    "cache_creation_tokens": 4197,
+    "cache_read_tokens": 975918,
+    "output_tokens": 2929,
+    "api_call_count": 3
+  },
+  "redaction": {
+    "replacements": 66,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 2,
+      "credentialed_uri": 0,
+      "entropy": 68,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
