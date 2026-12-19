@@ -1,0 +1,60 @@
+{
+  "cli_version": "0.14.2-nightly.202612170614.f54ca9c53",
+  "checkpoint_id": "01MA896W8CE28PGZNKZ2AZ7MM2",
+  "session_id": "cfeb89f3-1464-477b-b13f-87f907bba07c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-19T23:11:53.013474Z",
+  "branch": "pr8-rebuild",
+  "checkpoints_count": 3,
+  "save_step_count": 2,
+  "files_touched": [
+    ".github/workflows/ci.yml",
+    "crates/wisp-artifacts/src/lib.rs",
+    "justfile"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "dc3b1eb62727",
+  "checkpoint_transcript_start": 3956,
+  "transcript_lines_at_start": 3956,
+  "compact_transcript_start": 290,
+  "token_usage": {
+    "input_tokens": 56,
+    "cache_creation_tokens": 353583,
+    "cache_read_tokens": 7890464,
+    "output_tokens": 21628,
+    "api_call_count": 28
+  },
+  "session_token_usage": {
+    "input_tokens": 530,
+    "cache_creation_tokens": 1472450,
+    "cache_read_tokens": 54830550,
+    "output_tokens": 173167,
+    "api_call_count": 265,
+    "subagent_tokens": {
+      "input_tokens": 296,
+      "cache_creation_tokens": 513717,
+      "cache_read_tokens": 8805909,
+      "output_tokens": 80721,
+      "api_call_count": 116
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 65,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 2,
+      "credentialed_uri": 0,
+      "entropy": 67,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 14
+  }
+}
