@@ -39,12 +39,15 @@ Decisions made while designing Wisp, and questions that must be resolved before 
 | D-031 | Publish complete state without a mandatory generation store | Add a generation marker only when one transaction cannot publish the result | Proposed |
 | D-032 | Compare incremental state with cold rebuilds | Watcher events are hints, not a second truth model | Proposed |
 | D-033 | Treat Git-history signals as advisory | Co-change and ownership are ranking hypotheses, not dependency proof | Proposed |
+| D-034 | Ship the pilot as `wisp brief implement` | One command grows by schema version; no second command for the same capability | Proposed |
 | Q-007 | Service lifecycle and writer coordination | Lock timeouts, crash recovery, network filesystems | Open |
 | Q-008 | Privacy and semantic retrieval | Opt-in, boundaries, provider versioning, offline behavior | Open |
 | Q-009 | MCP SDK | Select a Rust transport once DTOs are stable | Open |
 | Q-011 | Supersession model | Typed `superseded_by` field, superseded artifact retained | Open |
 | Q-012 | Whether BLAKE3 earns its place | A measurement, not a literature question | Open |
 | Q-013 | Derivation-route counts as a ranking signal | Cheap to carry, untested; Prism can check it | Open |
+
+Accepted architectural decisions for implementation boundaries are recorded separately in [the ADR index](adr/README.md); this log retains the broader design decisions and open questions.
 
 ## Decisions
 
@@ -102,7 +105,7 @@ Digests use the OCI grammar `algorithm:lowercase-hex`. Anything crossing a proce
 
 Q-001 resolved, in two parts.
 
-- **Artifact schemas** (`spec@1`, `plan@1`, …) are authored in Wisp Plugins (`agent-plugins/shared/schemas/`), where they already follow the immutable-`@N` rule. Wisp vendors them under `schemas/` at a pinned revision with a checksum recorded in `schemas/PROVENANCE.md` — WISP-001 AC-002 is the seed. Only Wisp and Wisp Plugins consume them. Re-pin: a deliberate bump of the recorded revision and checksums; persisted artifacts are not revalidated on re-pin. Who decides a re-pin is D-027.
+- **Artifact schemas** (`spec@1`, `plan@1`, …) are authored in Wisp Plugins (`wisp-plugins/shared/schemas/`), where they already follow the immutable-`@N` rule. Wisp vendors them under `schemas/` at a pinned revision with a checksum recorded in `schemas/PROVENANCE.md` — WISP-001 AC-002 is the seed. Only Wisp and Wisp Plugins consume them. Re-pin: a deliberate bump of the recorded revision and checksums; persisted artifacts are not revalidated on re-pin. Who decides a re-pin is D-027.
 - **`wisp-contracts`** is a small permissively-licensed crate holding the value types that cross process boundaries between Wisp, Monokl, and Lumen: `Digest`, `CapabilityPrecision`, `Diagnostic`, `Provenance`, `SymbolId` grammar, truncation/budget report shapes. No schemas — Monokl, Michi, Lumen, and Prism never validate an artifact.
 
 **Rule for what goes in:** if Wisp and Monokl must agree on its meaning, contracts; if Monokl computes it, `monokl-core`. Value types only, no behavior, serde-derived because they are the wire format.
@@ -223,7 +226,7 @@ The crate belongs to no Callisto version group, so a `wisp-cli` patch never drag
 
 **Status:** Proposed; requires a reviewed specification and plan.
 
-**Governs:** The proposed `wisp handoff implement` pilot and delivery order. The later `wisp brief implement` contract in docs/02 §9.5 remains separate.
+**Governs:** The artifact-only `wisp brief implement` pilot and delivery order. The command name is settled by D-034; the later code-aware contract in docs/02 §9.5 remains a separate result schema.
 
 **Decision:** Check one explicit, read-only plan/spec chain and return exact selected tasks, criteria, digests, and gaps. Keep approval, code inspection, and execution with the caller because those facts cannot be inferred from artifact shape. Defer SQLite, Monokl, MCP, rendering, hooks, and warm sessions because none is needed to test this handoff. Preserve direct-artifact fallback.
 
@@ -267,6 +270,18 @@ The crate belongs to no Callisto version group, so a `wisp-cli` patch never drag
 
 **Decision:** Treat co-change and ownership concentration as possible ranking or risk signals, never as code dependencies or impact proof, because correlation does not establish structural reach. Carry kind, basis/window, and provenance; require a Prism ablation before enabling a signal by default.
 
+### D-034: The pilot ships as `wisp brief implement`
+
+**Status:** Proposed.
+
+**Governs:** The CLI name for the artifact-only handoff and the later code-aware briefing.
+
+**Decision:** Keep the shipped name `wisp brief implement`. The artifact-only pilot is the first slice of that command and returns `implementation-context@1`; the code-aware M3 briefing extends the same command and returns a new, separately versioned result schema. This supersedes the earlier plan to name the pilot `wisp handoff implement`.
+
+**Consequences:** No CLI rename, so WISP-004's acceptance criteria and the fixtures stay valid. A pilot packet must still never be presented as the full `Briefing` contract; the schema version is what tells them apart.
+
+**Guardrail:** Do not add a second command for the same capability. Extend the schema version instead.
+
 ## Open questions
 
 ### Q-007: Service lifecycle and writer coordination
@@ -301,7 +316,7 @@ If `.wisp/` cache keys are the only consumer and briefing cost is dominated by G
 | 2 | **Monokl session** | Open a `Workspace`, take a `Snapshot`, run a 10-op batch, `apply_change` one file, prove `is_current` flips without an index rebuild |
 | 3 | **Rebuild** | Refold the artifact graph in memory, delete `.wisp/`, refold again, compare deterministic output |
 | 4 | **Freshness** | One batched `git status` plus one bounded rev-walk over unioned pathspecs; prove `CleanUnaffected` vs `CleanBehind` vs `DirtyAffected` vs `Uncommitted` on a fixture |
-| 5 | **Briefing** | Compile one Smith-style briefing under a global cap with floors; prove stale-plan detection and an itemized truncation record |
+| 5 | **Briefing** | Compile one implementation briefing under a global cap with floors; prove stale-plan detection and an itemized truncation record |
 | 6 | **MCP parity** | `wisp_brief`'s `structuredContent` byte-equals CLI JSON |
 
 None of these authorizes broad behavior. Each retires one high-risk assumption before its milestone.

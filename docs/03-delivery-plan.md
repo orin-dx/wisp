@@ -6,7 +6,7 @@ Build the durable, portable path before the convenient path. The first useful re
 
 ### Proposed artifact-only pilot
 
-The [implementation handoff MVP](08-implementation-handoff-mvp.md) is a proposed small proof before the code-aware M3 briefing. It would check an explicit plan/spec selection and produce a bounded, read-only JSON handoff for Smith. It requires its own reviewed spec, plan, consumer fixtures, and value experiment; it does not close M0–M3, replace their acceptance gates, or authorize a release. D-028 records the proposed sequence. D-029 separately proposes narrowing the Michi publication gate; until accepted, D-006 and the [build-and-release guide](07-build-and-release.md) still apply.
+The [implementation handoff MVP](08-implementation-handoff-mvp.md) is a proposed small proof before the code-aware M3 briefing. It would check an explicit plan/spec selection and produce a bounded, read-only JSON handoff for the calling agent. It requires its own reviewed spec, plan, consumer fixtures, and value experiment; it does not close M0–M3, replace their acceptance gates, or authorize a release. D-028 records the proposed sequence. D-029 separately proposes narrowing the Michi publication gate; until accepted, D-006 and the [build-and-release guide](07-build-and-release.md) still apply.
 
 ## 2. Milestone map
 
@@ -132,7 +132,7 @@ Two Monokl benchmarks are hard prerequisites rather than parallel work. The cold
 
 **Acceptance gates**
 
-- A Smith-style briefing retrieves the plan, linked spec, task criteria, declared files, proving tests, applicable invariants, and current delta in one Monokl batch.
+- An implementation briefing retrieves the plan, linked spec, task criteria, declared files, proving tests, applicable invariants, and current delta in one Monokl batch.
 - A `Diverged` spec hash surfaces in the briefing's governing-artifacts section and gaps.
 - Every code item carries precision and scope; a partial-scope `dependents` request is refused and labeled, never silently short.
 - Output stays under budget with an itemized record distinguishing omitted-for-budget from omitted-below-floor.

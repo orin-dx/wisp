@@ -45,7 +45,7 @@ flowchart TB
     style Surfaces fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
 ```
 
-The library owns the behavior. The CLI and MCP must not reimplement artifact validation, cache invalidation, Git inspection, ranking, or response shaping.
+The library owns the behavior. The CLI and MCP must not reimplement artifact validation, cache invalidation, Git inspection, ranking, or response shaping. Library failures remain Rust errors; transport adapters map them to their versioned wire contract. The implementation-context boundary is recorded in [ADR-001](adr/001-rust-api-and-wire-boundary.md).
 
 ## 2. Crate topography
 
@@ -329,6 +329,8 @@ Wisp embeds `monokl-core` as a Rust library from the start. There is no CLI-adap
 
 A `wisp-service` holds one warm `Workspace`; one-shot CLI opens with `Lifetime::OneShot`.
 
+The implemented `implementation-context@1` operation selects explicit plan tasks and exact criteria without ranking, model summarization, code facts, or persistent derived state. Its contract and failure behavior are in the [MVP brief](08-implementation-handoff-mvp.md). The richer sections below belong to later evidence providers.
+
 ### 5.3 Precision and scope are carried through
 
 Every code-backed claim carries Monokl's precision *and* scope. An `Exact` TypeScript resolver edge, a `Structural` Rust module-walk edge, and a `Partial`-scope symbol listing are three different kinds of evidence and are labeled as such. Wisp never upgrades confidence, and never presents a partial-scope answer as complete.
@@ -395,7 +397,7 @@ pub trait TokenMeasure: Send + Sync {
 
 Initial contracts are Wisp Plugins' versioned JSON schemas: `requirement@1`, `research-report@1`, `spec@1`, `plan@1`, `arch-model@1`, `arch-audit@1`, `verdict@1`/`verdict@2`, `finding-report@1`, `changeset@2`, `release-artifact@2`.
 
-Schemas are authored in Wisp Plugins (`agent-plugins/shared/schemas/`), immutable by version, and vendored into Wisp at a pinned revision with a recorded checksum (D-010). Wisp never reads a mutable schema file from a sibling checkout and calls it `@1`. Only Wisp and Wisp Plugins consume these schemas; Monokl, Michi, Lumen, and Prism do not.
+Schemas are authored in Wisp Plugins (`wisp-plugins/shared/schemas/`), immutable by version, and vendored into Wisp at a pinned revision with a recorded checksum (D-010). Wisp never reads a mutable schema file from a sibling checkout and calls it `@1`. Only Wisp and Wisp Plugins consume these schemas; Monokl, Michi, Lumen, and Prism do not.
 
 ### 6.2 Links and paths are schema metadata
 
@@ -929,7 +931,7 @@ The truncation record is machine-readable and itemized. Models detect omitted co
 
 ### 9.5 End-to-end: `wisp brief implement`
 
-This section specifies the later code-aware M3 briefing, not the proposed `wisp handoff implement` artifact-only pilot. The pilot uses an explicit workspace-relative plan path and selected batch/task, has its own versioned JSON result, and neither scans unrelated artifacts nor opens Monokl or a cache. Do not expose a pilot packet as the full `Briefing` contract.
+This section specifies the later code-aware M3 form of `wisp brief implement`. The shipped artifact-only pilot is its first slice (D-034). The pilot uses an explicit workspace-relative plan path and selected batch/task, has its own versioned JSON result, and neither scans unrelated artifacts nor opens Monokl or a cache. Do not expose a pilot packet as the full `Briefing` contract.
 
 The stages of `wisp brief implement --plan P --task T`, with the crate that owns each.
 
@@ -1059,7 +1061,7 @@ Three things the table says. **Monokl's cold open dominates the cold path and is
 
 ## 10. CLI contract
 
-The commands below describe the target CLI; the tracked PR stack contains no Rust workspace. Every future automation-capable command supports `--format json`; text/TOON are presentation modes.
+The commands below describe the target CLI; `wisp artifact` and `wisp brief implement` are the only commands implemented today. Every future automation-capable command supports `--format json`; text/TOON are presentation modes.
 
 ```bash
 wisp artifact validate <candidate.json|-> --format json
