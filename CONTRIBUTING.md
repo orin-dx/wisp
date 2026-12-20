@@ -38,8 +38,8 @@ The [implementation handoff MVP](./docs/08-implementation-handoff-mvp.md) descri
 1. **Safe Rust only.** `unsafe_code = "forbid"`, `unwrap_used`/`expect_used` deny — workspace lints, every crate, no exceptions in library code.
 2. **Atomic writes only.** Every canonical artifact write is a same-directory tempfile plus rename. Never write a canonical target in place.
 3. **The cache is never the authority.** Nothing under `.wisp/` may be the only copy of a fact. See [`PRINCIPLES.md`](./PRINCIPLES.md).
-4. **Implement only what the current gated plan's `covers_criteria` requires.** A spec's `non_goals` are binding. If a task needs scope the spec excludes, stop and raise it.
-5. **Spec and plan both gate before implementation.** A spec or plan that governs the work is checked independently of its author before code is written, with the verdict evidence kept. An unrecorded pass is unverified.
+4. **Implement only what the task and its acceptance criteria require.** A spec's `non_goals` are binding. If a task needs scope the spec excludes, stop and raise it.
+5. **Done is a command result.** Each criterion is proved by a test or check and `just ci` exits 0. Contract, schema, invariant, and security changes also get an independent review in a fresh context, recorded in the PR. See D-035.
 6. **Permissive core stays permissive.** `wisp-contracts` and `wisp-model` are `MIT` and must not depend on any `FSL-1.1-MIT` crate, Tokio, MCP types, Monokl types, SQLite, or CLI formatting.
 7. **Docs are unwrapped and unpadded.** One paragraph per line, no emoji, no filler. `just docs-lint` enforces the mechanical part.
 

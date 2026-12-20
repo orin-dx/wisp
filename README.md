@@ -103,7 +103,7 @@ The full flow above is the later M3 form of `wisp brief implement`, with code ev
 | 1 | [Vision and boundaries](docs/01-vision-and-boundaries.md) | What Wisp is and is not |
 | 2 | [Architecture and contracts](docs/02-architecture-and-contracts.md) | The full contract: crates, evidence model, persistence, MCP |
 | 3 | [Delivery plan and acceptance gates](docs/03-delivery-plan.md) | Milestones 0–6 and what closes each |
-| 4 | [Decision log and open questions](docs/04-decisions-and-open-questions.md) | Accepted D-001 through D-027; proposed D-028 through D-034 |
+| 4 | [Decision log and open questions](docs/04-decisions-and-open-questions.md) | Accepted D-001 through D-027; proposed D-028 through D-035 |
 | 5 | [Ten-phase build sequence](docs/05-ten-phase-build-plan.md) | Codex's finer-grained ordering within the milestones above |
 | 6 | [Research brief](docs/06-research-brief.md) | The prior art and papers behind D-009 through D-021 |
 | 7 | [Build and release](docs/07-build-and-release.md) | How six separate repositories resolve, build, and publish in dependency order |

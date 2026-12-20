@@ -40,6 +40,7 @@ Decisions made while designing Wisp, and questions that must be resolved before 
 | D-032 | Compare incremental state with cold rebuilds | Watcher events are hints, not a second truth model | Proposed |
 | D-033 | Treat Git-history signals as advisory | Co-change and ownership are ranking hypotheses, not dependency proof | Proposed |
 | D-034 | Ship the pilot as `wisp brief implement` | One command grows by schema version; no second command for the same capability | Proposed |
+| D-035 | One agent works from checkable evidence, not document gates | Done is a command result; independent review is triggered by risk, not by stage | Proposed |
 | Q-007 | Service lifecycle and writer coordination | Lock timeouts, crash recovery, network filesystems | Open |
 | Q-008 | Privacy and semantic retrieval | Opt-in, boundaries, provider versioning, offline behavior | Open |
 | Q-009 | MCP SDK | Select a Rust transport once DTOs are stable | Open |
@@ -281,6 +282,18 @@ The crate belongs to no Callisto version group, so a `wisp-cli` patch never drag
 **Consequences:** No CLI rename, so WISP-004's acceptance criteria and the fixtures stay valid. A pilot packet must still never be presented as the full `Briefing` contract; the schema version is what tells them apart.
 
 **Guardrail:** Do not add a second command for the same capability. Extend the schema version instead.
+
+### D-035: One agent works from checkable evidence, not document gates
+
+**Status:** Proposed; requires the handoff value gate in docs/08 to compare one agent with skills against a staged multi-agent flow.
+
+**Governs:** How work on this repository is specified, checked, and called done, for Claude Code, Antigravity, and any other harness reading `AGENTS.md`.
+
+**Decision:** One agent does the whole job and loads skills as it needs them. Done is a command result: each acceptance criterion is proved by a test or check, and `just ci` exiting 0 is the gate. Scope stays bounded by the task's criteria and any spec's `non_goals`. A spec or plan is a working note the agent writes when it helps and has no pre-implementation gate. Independent review is triggered by risk, not by stage: run it in a fresh context, preferably on a different model, when the author cannot check itself, such as schema, contract, or invariant changes, security-sensitive code, and tests the author also wrote. Record the finding in the PR. Delegate to a separate agent only for that review, for parallel throwaway reads, or for permission isolation, and verify what it returns.
+
+**Consequences:** Retained `verdict@3` evidence is no longer a precondition for coding. The WISP-001 failure it was meant to prevent, unrequested scope, is covered by the scope rule and by review of contract changes. The docs/08 value gate measures whether staged artifacts beat one agent with skills.
+
+**Guardrail:** Do not reintroduce a stage gate that no command or independent evidence can fail. If a check cannot fail, remove it.
 
 ## Open questions
 
