@@ -419,7 +419,15 @@ pub fn get_spec(workspace: &Utf8Path, id: &ArtifactId) -> Result<ArtifactRecord,
 }
 
 fn sha256(bytes: &[u8]) -> String {
-    format!("sha256:{:x}", Sha256::digest(bytes))
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity("sha256:".len() + digest.len() * 2);
+    out.push_str("sha256:");
+    for byte in digest {
+        out.push(HEX[usize::from(byte >> 4)] as char);
+        out.push(HEX[usize::from(byte & 0x0f)] as char);
+    }
+    out
 }
 
 fn local_state(workspace: &Utf8Path, relative_path: &Utf8Path) -> LocalArtifactState {
@@ -701,5 +709,10 @@ mod tests {
         assert_eq!(graph.issues.len(), 1);
         assert_eq!(graph.issues[0].path, Utf8Path::new("docs/architecture/model.json"));
         assert_eq!(graph.issues[0].field, "document");
+    }
+
+    #[test]
+    fn sha256_formats_prefixed_lowercase_hex() {
+        assert_eq!(crate::sha256(b""), "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
     }
 }

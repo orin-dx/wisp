@@ -443,12 +443,23 @@ mod tests {
         }
     }
 
+    fn sha256_hex(bytes: &[u8]) -> String {
+        const HEX: &[u8; 16] = b"0123456789abcdef";
+        let digest = Sha256::digest(bytes);
+        let mut out = String::with_capacity(digest.len() * 2);
+        for byte in digest {
+            out.push(HEX[usize::from(byte >> 4)] as char);
+            out.push(HEX[usize::from(byte & 0x0f)] as char);
+        }
+        out
+    }
+
     #[test]
     fn provenance_records_match_all_embedded_schema_bytes() {
         let provenance = include_str!("../../../schemas/PROVENANCE.md");
 
         for (contract, schema_fixture, _, _) in CONTRACT_FIXTURES {
-            let digest = format!("{:x}", Sha256::digest(schema_fixture.as_bytes()));
+            let digest = sha256_hex(schema_fixture.as_bytes());
             let table_row = format!("| `{}` | `{digest}` |", contract.id());
             let detail_record = format!("- Schema identifier: `{}`\n- SHA-256: `{digest}`", contract.id());
             assert!(
