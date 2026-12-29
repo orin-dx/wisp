@@ -209,7 +209,7 @@ runs:
   steps:
     - uses: orin-dx/actions/setup-rust@v1.1
       with: { components: "${{ inputs.components }}", targets: "${{ inputs.targets }}", shared-key: "${{ inputs.shared-key }}" }
-    - uses: moonrepo/setup-toolchain@v0
+    - uses: titon/setup-toolchain@v0
       with: { auto-install: true }
     - uses: extractions/setup-just@v2
     - uses: taiki-e/install-action@v2
